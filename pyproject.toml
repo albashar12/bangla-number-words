@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bangla-number-words"
+version = "0.1.0"
+description = "Convert numbers to Bangla words (lakh/crore system), Bangla digits, and taka amounts in words"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Al Bashar" }]
+keywords = ["bangla", "bengali", "number-to-words", "taka", "bangladesh"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Natural Language :: Bengali",
+    "Topic :: Text Processing :: Linguistic",
+]
+
+[project.scripts]
+bangla-number-words = "bangla_number_words:main"
+
+[project.urls]
+Homepage = "https://github.com/albashar12/bangla-number-words"
+Issues = "https://github.com/albashar12/bangla-number-words/issues"
+
+[tool.setuptools]
+py-modules = ["bangla_number_words"]
