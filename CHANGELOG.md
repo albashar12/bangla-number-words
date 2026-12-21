@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 — 2026-12-22
+
+- `ordinal_in_words()` — ordinal numbers in Bangla words.
+- `decimal_in_words()` — decimal numbers read digit by digit.
+- CLI: `--ordinal` and `--decimal` flags.
+
 ## 0.1.0 — 2026-12-22
 
 - First release.

@@ -1,6 +1,12 @@
 import pytest
 
-from bangla_number_words import taka_in_words, to_bangla_digits, to_bangla_words
+from bangla_number_words import (
+    decimal_in_words,
+    ordinal_in_words,
+    taka_in_words,
+    to_bangla_digits,
+    to_bangla_words,
+)
 from bangla_number_words import main
 
 
@@ -59,3 +65,24 @@ def test_cli(capsys):
     assert main(["--taka", "1500"]) == 0
     assert capsys.readouterr().out.strip() == "এক হাজার পাঁচ শত টাকা মাত্র"
     assert main(["not-a-number"]) == 2
+
+
+@pytest.mark.parametrize(
+    ("number", "expected"),
+    [(1, "প্রথম"), (3, "তৃতীয়"), (10, "দশম"), (11, "একাদশ"), (25, "পঁচিশতম")],
+)
+def test_ordinal_in_words(number, expected):
+    assert ordinal_in_words(number) == expected
+
+
+def test_ordinal_rejects_zero():
+    with pytest.raises(ValueError):
+        ordinal_in_words(0)
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [("12.34", "বারো দশমিক তিন চার"), ("০.৫", "শূন্য দশমিক পাঁচ"), (7, "সাত")],
+)
+def test_decimal_in_words(value, expected):
+    assert decimal_in_words(value) == expected

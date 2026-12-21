@@ -43,6 +43,11 @@ to_bangla_digits("Room 404") # 'Room ৪০৪'
 
 taka_in_words(1500)          # 'এক হাজার পাঁচ শত টাকা মাত্র'
 taka_in_words("১২৫০.৫০")     # 'এক হাজার দুই শত পঞ্চাশ টাকা পঞ্চাশ পয়সা মাত্র'
+
+from bangla_number_words import decimal_in_words, ordinal_in_words
+
+ordinal_in_words(3)          # 'তৃতীয়'
+decimal_in_words("12.34")    # 'বারো দশমিক তিন চার'
 ```
 
 ## Command line
@@ -67,8 +72,8 @@ pytest
 
 ## Roadmap
 
-- [ ] Ordinal numbers (প্রথম, দ্বিতীয়, তৃতীয়…)
-- [ ] Decimal numbers in words
+- [x] Ordinal numbers (প্রথম, দ্বিতীয়, তৃতীয়…)
+- [x] Decimal numbers in words
 - [ ] JavaScript/TypeScript port
 
 Ideas and corrections are welcome — Bangla number words have

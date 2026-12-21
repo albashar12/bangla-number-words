@@ -6,10 +6,18 @@ projects, and forms -- using the lakh/crore system people actually
 speak, not the Western thousand/million system.
 """
 
+
 from __future__ import annotations
 
-__all__ = ["main", "taka_in_words", "to_bangla_digits", "to_bangla_words"]
-__version__ = "0.1.0"
+__all__ = [
+    "decimal_in_words",
+    "main",
+    "ordinal_in_words",
+    "taka_in_words",
+    "to_bangla_digits",
+    "to_bangla_words",
+]
+__version__ = "0.2.0"
 
 _ONES = [
     "শূন্য", "এক", "দুই", "তিন", "চার", "পাঁচ", "ছয়", "সাত", "আট", "নয়",
@@ -121,6 +129,57 @@ def taka_in_words(amount: int | float | str) -> str:
     return f"{words} মাত্র"
 
 
+_ORDINALS = {
+    1: "প্রথম", 2: "দ্বিতীয়", 3: "তৃতীয়", 4: "চতুর্থ", 5: "পঞ্চম",
+    6: "ষষ্ঠ", 7: "সপ্তম", 8: "অষ্টম", 9: "নবম", 10: "দশম",
+    11: "একাদশ", 12: "দ্বাদশ", 13: "ত্রয়োদশ", 14: "চতুর্দশ",
+    15: "পঞ্চদশ", 16: "ষোড়শ", 17: "সপ্তদশ", 18: "অষ্টাদশ",
+    19: "ঊনবিংশ", 20: "বিংশ",
+}
+
+
+def ordinal_in_words(number: int) -> str:
+    """Return an ordinal number in Bangla words.
+
+    >>> ordinal_in_words(1)
+    'প্রথম'
+    >>> ordinal_in_words(3)
+    'তৃতীয়'
+    >>> ordinal_in_words(25)
+    'পঁচিশতম'
+    """
+    if isinstance(number, bool) or not isinstance(number, int):
+        raise TypeError("ordinal_in_words() expects an int")
+    if number <= 0:
+        raise ValueError("ordinal number must be positive")
+    if number in _ORDINALS:
+        return _ORDINALS[number]
+    return f"{to_bangla_words(number)}তম"
+
+
+def decimal_in_words(value: int | float | str) -> str:
+    """Return a decimal number in Bangla words, digit by digit
+    after the decimal point, as read aloud in class.
+
+    >>> decimal_in_words("12.34")
+    'বারো দশমিক তিন চার'
+    >>> decimal_in_words("০.৫")
+    'শূন্য দশমিক পাঁচ'
+    """
+    text = str(value).strip().translate(_ENGLISH_DIGITS)
+    sign = ""
+    if text.startswith("-"):
+        sign, text = "ঋণাত্মক ", text[1:]
+    whole, dot, fraction = text.partition(".")
+    if not whole.isdigit() or (dot and not fraction.isdigit()):
+        raise ValueError(f"invalid decimal number: {value!r}")
+    words = to_bangla_words(int(whole))
+    if dot:
+        digits = " ".join(_ONES[int(d)] for d in fraction)
+        words = f"{words} দশমিক {digits}"
+    return f"{sign}{words}"
+
+
 def main(argv: list[str] | None = None) -> int:
     """Command-line interface: ``bangla-number-words 150000``."""
     import argparse
@@ -136,6 +195,14 @@ def main(argv: list[str] | None = None) -> int:
         help="format as a taka amount in words (for invoices/cheques)",
     )
     parser.add_argument(
+        "--ordinal", action="store_true",
+        help="format as an ordinal number in words (প্রথম, দ্বিতীয়, ...)",
+    )
+    parser.add_argument(
+        "--decimal", action="store_true",
+        help="format as a decimal number in words",
+    )
+    parser.add_argument(
         "--digits", action="store_true",
         help="only convert English digits to Bangla digits",
     )
@@ -143,6 +210,10 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.taka:
             print(taka_in_words(args.number))
+        elif args.ordinal:
+            print(ordinal_in_words(int(args.number)))
+        elif args.decimal:
+            print(decimal_in_words(args.number))
         elif args.digits:
             print(to_bangla_digits(args.number))
         else:
