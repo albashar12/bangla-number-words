@@ -2,6 +2,8 @@ import pytest
 
 from bangla_number_words import (
     decimal_in_words,
+    from_bangla_digits,
+    parse_bangla_words,
     ordinal_in_words,
     taka_in_words,
     to_bangla_digits,
@@ -86,3 +88,21 @@ def test_ordinal_rejects_zero():
 )
 def test_decimal_in_words(value, expected):
     assert decimal_in_words(value) == expected
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [("শূন্য", 0), ("এক লক্ষ পঞ্চাশ হাজার", 150000),
+     ("এক হাজার দুই শত চৌত্রিশ", 1234), ("এক কোটি", 10000000),
+     ("ঋণাত্মক পাঁচ", -5)],
+)
+def test_parse_bangla_words(text, expected):
+    assert parse_bangla_words(text) == expected
+
+
+def test_parse_bangla_words_roundtrip():
+    for number in [7, 99, 1234, 150000, 12345678]:
+        assert parse_bangla_words(to_bangla_words(number)) == number
+
+
+def test_from_bangla_digits():
+    assert from_bangla_digits("সাল ২০২৬") == "সাল 2026"

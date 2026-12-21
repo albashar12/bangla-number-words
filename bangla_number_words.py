@@ -12,12 +12,14 @@ from __future__ import annotations
 __all__ = [
     "decimal_in_words",
     "main",
+    "from_bangla_digits",
     "ordinal_in_words",
+    "parse_bangla_words",
     "taka_in_words",
     "to_bangla_digits",
     "to_bangla_words",
 ]
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 _ONES = [
     "শূন্য", "এক", "দুই", "তিন", "চার", "পাঁচ", "ছয়", "সাত", "আট", "নয়",
@@ -178,6 +180,53 @@ def decimal_in_words(value: int | float | str) -> str:
         digits = " ".join(_ONES[int(d)] for d in fraction)
         words = f"{words} দশমিক {digits}"
     return f"{sign}{words}"
+
+def from_bangla_digits(text: str) -> str:
+    """Convert Bangla digits in ``text`` to English digits.
+
+    >>> from_bangla_digits("সাল ২০২৬")
+    'সাল 2026'
+    """
+    return str(text).translate(_ENGLISH_DIGITS)
+
+
+_WORD_VALUES = {word: value for value, word in enumerate(_ONES) if value}
+_SCALE_VALUES = {word: value for value, word in _SCALES}
+
+
+def parse_bangla_words(text: str) -> int:
+    """Parse Bangla number words back into an integer.
+
+    >>> parse_bangla_words("এক লক্ষ পঞ্চাশ হাজার")
+    150000
+    >>> parse_bangla_words("এক হাজার দুই শত চৌত্রিশ")
+    1234
+    """
+    words = str(text).strip().split()
+    if not words:
+        raise ValueError("empty number words")
+    if words == ["শূন্য"]:
+        return 0
+    sign = 1
+    if words[0] == "ঋণাত্মক":
+        sign, words = -1, words[1:]
+    total = 0
+    current = 0
+    for word in words:
+        if word in _WORD_VALUES:
+            current += _WORD_VALUES[word]
+        elif word in _SCALE_VALUES:
+            scale = _SCALE_VALUES[word]
+            if scale == 10_000_000:
+                total += (current or 1) * scale
+                current = 0
+            else:
+                current = (current or 1) * scale
+                total += current
+                current = 0
+        else:
+            raise ValueError(f"unknown Bangla number word: {word!r}")
+    return sign * (total + current)
 
 
 def main(argv: list[str] | None = None) -> int:

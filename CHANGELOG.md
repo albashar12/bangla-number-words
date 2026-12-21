@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 — 2026-12-22
+
+- `parse_bangla_words()` — parse Bangla number words back to an integer.
+- `from_bangla_digits()` — Bangla digits to English digits.
+- README badges and more examples.
+
 ## 0.2.0 — 2026-12-22
 
 - `ordinal_in_words()` — ordinal numbers in Bangla words.

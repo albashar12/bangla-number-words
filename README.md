@@ -1,5 +1,9 @@
 # bangla-number-words
 
+[![Tests](https://github.com/albashar12/bangla-number-words/actions/workflows/tests.yml/badge.svg)](https://github.com/albashar12/bangla-number-words/actions/workflows/tests.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue.svg)](pyproject.toml)
+
 সংখ্যাকে বাংলা কথায় রূপান্তর করুন — লক্ষ/কোটি পদ্ধতিতে, যেভাবে আমরা
 আসলে বলি। Convert numbers to Bangla words using the lakh/crore
 system, plus Bangla digits and taka amounts in words for invoices
@@ -48,6 +52,11 @@ from bangla_number_words import decimal_in_words, ordinal_in_words
 
 ordinal_in_words(3)          # 'তৃতীয়'
 decimal_in_words("12.34")    # 'বারো দশমিক তিন চার'
+
+from bangla_number_words import from_bangla_digits, parse_bangla_words
+
+parse_bangla_words("এক লক্ষ পঞ্চাশ হাজার")  # 150000
+from_bangla_digits("সাল ২০২৬")            # 'সাল 2026'
 ```
 
 ## Command line
