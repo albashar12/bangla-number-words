@@ -1,0 +1,80 @@
+# bangla-number-words
+
+সংখ্যাকে বাংলা কথায় রূপান্তর করুন — লক্ষ/কোটি পদ্ধতিতে, যেভাবে আমরা
+আসলে বলি। Convert numbers to Bangla words using the lakh/crore
+system, plus Bangla digits and taka amounts in words for invoices
+and cheques.
+
+No dependencies. Python 3.9+.
+
+## Why
+
+Most number-to-words libraries use the Western thousand/million
+system. In Bangladesh and West Bengal, amounts are spoken and
+written in lakh and crore — `150000` is "এক লক্ষ পঞ্চাশ হাজার",
+not "one hundred fifty thousand". This library does it the local
+way, in Bangla script.
+
+## Install
+
+```bash
+pip install bangla-number-words
+```
+
+Or from source:
+
+```bash
+git clone https://github.com/albashar12/bangla-number-words.git
+cd bangla-number-words
+pip install .
+```
+
+## Usage
+
+```python
+from bangla_number_words import taka_in_words, to_bangla_digits, to_bangla_words
+
+to_bangla_words(1234)        # 'এক হাজার দুই শত চৌত্রিশ'
+to_bangla_words(150000)      # 'এক লক্ষ পঞ্চাশ হাজার'
+to_bangla_words(10000000)    # 'এক কোটি'
+
+to_bangla_digits(2026)       # '২০২৬'
+to_bangla_digits("Room 404") # 'Room ৪০৪'
+
+taka_in_words(1500)          # 'এক হাজার পাঁচ শত টাকা মাত্র'
+taka_in_words("১২৫০.৫০")     # 'এক হাজার দুই শত পঞ্চাশ টাকা পঞ্চাশ পয়সা মাত্র'
+```
+
+## Command line
+
+```bash
+bangla-number-words 150000
+# এক লক্ষ পঞ্চাশ হাজার
+
+bangla-number-words --taka 1500
+# এক হাজার পাঁচ শত টাকা মাত্র
+
+bangla-number-words --digits 2026
+# ২০২৬
+```
+
+## Development
+
+```bash
+pip install -e . pytest
+pytest
+```
+
+## Roadmap
+
+- [ ] Ordinal numbers (প্রথম, দ্বিতীয়, তৃতীয়…)
+- [ ] Decimal numbers in words
+- [ ] JavaScript/TypeScript port
+
+Ideas and corrections are welcome — Bangla number words have
+regional spelling variations, so if a word looks wrong in your
+region, please open an issue.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
