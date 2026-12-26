@@ -100,9 +100,22 @@ def test_parse_bangla_words(text, expected):
 
 
 def test_parse_bangla_words_roundtrip():
-    for number in [7, 99, 1234, 150000, 12345678]:
+    for number in [7, 99, 1234, 150000, 12345678, 1230000000,
+                   2000000000, 12345678901, -1230000000]:
         assert parse_bangla_words(to_bangla_words(number)) == number
 
 
 def test_from_bangla_digits():
     assert from_bangla_digits("সাল ২০২৬") == "সাল 2026"
+
+
+def test_parse_bangla_words_lakh_spelling():
+    # লাখ is how most people write it; লক্ষ is the formal spelling.
+    assert parse_bangla_words("এক লাখ পঞ্চাশ হাজার") == 150000
+
+
+@pytest.mark.parametrize(
+    "text", ["এক এক", "ঋণাত্মক", "হাজার লক্ষ", "এক হাজার দুই হাজার", ""])
+def test_parse_bangla_words_rejects_bad_input(text):
+    with pytest.raises(ValueError):
+        parse_bangla_words(text)

@@ -21,11 +21,7 @@ way, in Bangla script.
 
 ## Install
 
-```bash
-pip install bangla-number-words
-```
-
-Or from source:
+From source:
 
 ```bash
 git clone https://github.com/albashar12/bangla-number-words.git
@@ -56,6 +52,8 @@ decimal_in_words("12.34")    # 'বারো দশমিক তিন চার
 from bangla_number_words import from_bangla_digits, parse_bangla_words
 
 parse_bangla_words("এক লক্ষ পঞ্চাশ হাজার")  # 150000
+parse_bangla_words("এক লাখ পঞ্চাশ হাজার")    # 150000 (লাখ spelling works too)
+parse_bangla_words("এক শত তেইশ কোটি")      # 1230000000
 from_bangla_digits("সাল ২০২৬")            # 'সাল 2026'
 ```
 

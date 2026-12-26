@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.4.0 — 2026-12-26
+
+- Fixed `parse_bangla_words()` for amounts of 100 crore and above:
+  "এক শত তেইশ কোটি" now parses to 1230000000 (it returned
+  230000100 before), so `parse_bangla_words(to_bangla_words(n))`
+  round-trips for large amounts too.
+- `parse_bangla_words()` also accepts লাখ, the spelling most
+  people write, alongside formal লক্ষ.
+- `parse_bangla_words()` rejects malformed input it used to
+  silently misread ("এক এক", "হাজার লক্ষ", bare "ঋণাত্মক").
+- CLI: `--version` flag.
+
 ## 0.3.0 — 2026-12-22
 
 - `parse_bangla_words()` — parse Bangla number words back to an integer.

@@ -19,7 +19,7 @@ __all__ = [
     "to_bangla_digits",
     "to_bangla_words",
 ]
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 
 _ONES = [
     "শূন্য", "এক", "দুই", "তিন", "চার", "পাঁচ", "ছয়", "সাত", "আট", "নয়",
@@ -192,6 +192,8 @@ def from_bangla_digits(text: str) -> str:
 
 _WORD_VALUES = {word: value for value, word in enumerate(_ONES) if value}
 _SCALE_VALUES = {word: value for value, word in _SCALES}
+# লাখ is the spelling most people actually write for lakh.
+_SCALE_VALUES["লাখ"] = 100_000
 
 
 def parse_bangla_words(text: str) -> int:
@@ -199,8 +201,12 @@ def parse_bangla_words(text: str) -> int:
 
     >>> parse_bangla_words("এক লক্ষ পঞ্চাশ হাজার")
     150000
+    >>> parse_bangla_words("এক লাখ পঞ্চাশ হাজার")
+    150000
     >>> parse_bangla_words("এক হাজার দুই শত চৌত্রিশ")
     1234
+    >>> parse_bangla_words("এক শত তেইশ কোটি")
+    1230000000
     """
     words = str(text).strip().split()
     if not words:
@@ -210,23 +216,32 @@ def parse_bangla_words(text: str) -> int:
     sign = 1
     if words[0] == "ঋণাত্মক":
         sign, words = -1, words[1:]
-    total = 0
-    current = 0
+        if not words:
+            raise ValueError("ঋণাত্মক with no number after it")
+    total = 0      # completed crore groups
+    segment = 0    # accumulated below-crore part of the current group
+    current = 0    # last plain number word, not yet scaled
+    last_scale = None  # scales must descend within a group
     for word in words:
         if word in _WORD_VALUES:
-            current += _WORD_VALUES[word]
+            if current:
+                raise ValueError(f"unexpected number word: {word!r}")
+            current = _WORD_VALUES[word]
         elif word in _SCALE_VALUES:
             scale = _SCALE_VALUES[word]
             if scale == 10_000_000:
-                total += (current or 1) * scale
-                current = 0
+                total += (segment + current or 1) * scale
+                segment = current = 0
+                last_scale = None
             else:
-                current = (current or 1) * scale
-                total += current
+                if last_scale is not None and scale >= last_scale:
+                    raise ValueError(f"scale out of order: {word!r}")
+                segment += (current or 1) * scale
                 current = 0
+                last_scale = scale
         else:
             raise ValueError(f"unknown Bangla number word: {word!r}")
-    return sign * (total + current)
+    return sign * (total + segment + current)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -250,6 +265,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--decimal", action="store_true",
         help="format as a decimal number in words",
+    )
+    parser.add_argument(
+        "--version", action="version",
+        version=f"bangla-number-words {__version__}",
     )
     parser.add_argument(
         "--digits", action="store_true",
