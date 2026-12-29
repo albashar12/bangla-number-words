@@ -68,6 +68,9 @@ bangla-number-words --taka 1500
 
 bangla-number-words --digits 2026
 # ২০২৬
+
+bangla-number-words --parse 'এক লক্ষ পঞ্চাশ হাজার'
+# 150000
 ```
 
 ## Development

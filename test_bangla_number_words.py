@@ -119,3 +119,38 @@ def test_parse_bangla_words_lakh_spelling():
 def test_parse_bangla_words_rejects_bad_input(text):
     with pytest.raises(ValueError):
         parse_bangla_words(text)
+
+
+def test_parse_bangla_words_nested_crore_roundtrip():
+    # to_bangla_words() builds very large numbers by nesting কোটি;
+    # parse must read its own output back at any size.
+    for number in [10**14, 200000030000000, 123456789012345678]:
+        assert parse_bangla_words(to_bangla_words(number)) == number
+    assert parse_bangla_words("এক কোটি কোটি") == 10**14
+    assert parse_bangla_words("দুই কোটি তিন কোটি") == 200000030000000
+
+
+def test_parse_bangla_words_negative_zero():
+    assert parse_bangla_words("ঋণাত্মক শূন্য") == 0
+
+
+def test_taka_and_decimal_lenient_forms():
+    assert taka_in_words(".50") == "শূন্য টাকা পঞ্চাশ পয়সা মাত্র"
+    assert taka_in_words("+500") == "পাঁচ শত টাকা মাত্র"
+    assert decimal_in_words(".5") == "শূন্য দশমিক পাঁচ"
+    assert decimal_in_words("12.") == "বারো"
+    assert decimal_in_words(1e16) == to_bangla_words(10**16)
+
+
+def test_ordinal_round_numbers():
+    assert ordinal_in_words(100) == "শততম"
+    assert ordinal_in_words(1000) == "সহস্রতম"
+
+
+def test_cli_parse_and_conflicting_modes(capsys):
+    assert main(["--parse", "এক লক্ষ পঞ্চাশ হাজার"]) == 0
+    assert capsys.readouterr().out.strip() == "150000"
+    import pytest
+
+    with pytest.raises(SystemExit):
+        main(["5", "--taka", "--ordinal"])

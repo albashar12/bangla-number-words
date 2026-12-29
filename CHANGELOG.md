@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.5.0 — 2026-12-29
+
+- Fixed `parse_bangla_words()` for nested-crore amounts:
+  "এক কোটি কোটি" now parses to 100000000000000 (10**14) instead of
+  20000000, so `parse_bangla_words(to_bangla_words(n))` round-trips
+  at any size. কোটি multiplies everything accumulated before it,
+  matching how `to_bangla_words()` builds large numbers.
+- `parse_bangla_words("ঋণাত্মক শূন্য")` returns 0 instead of raising.
+- `taka_in_words()` and `decimal_in_words()` accept ".50"/".5", a
+  leading "+", "12.", and exponent-form floats such as 1e16.
+- `ordinal_in_words()` uses the standard round forms: শততম (100),
+  সহস্রতম (1000), লক্ষতম, কোটিতম.
+- CLI: `--parse` parses Bangla words back to an integer
+  (`bangla-number-words --parse 'এক লক্ষ'`); mode flags
+  (--taka/--ordinal/--decimal/--digits/--parse) are now mutually
+  exclusive instead of silently ignoring all but the first.
+
 ## 0.4.0 — 2026-12-26
 
 - Fixed `parse_bangla_words()` for amounts of 100 crore and above:

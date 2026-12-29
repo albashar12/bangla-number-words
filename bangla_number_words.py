@@ -19,7 +19,7 @@ __all__ = [
     "to_bangla_digits",
     "to_bangla_words",
 ]
-__version__ = "0.4.0"
+__version__ = "0.5.0"
 
 _ONES = [
     "শূন্য", "এক", "দুই", "তিন", "চার", "পাঁচ", "ছয়", "সাত", "আট", "নয়",
@@ -115,9 +115,19 @@ def taka_in_words(amount: int | float | str) -> str:
     'এক হাজার দুই শত পঞ্চাশ টাকা পঞ্চাশ পয়সা মাত্র'
     """
     text = str(amount).strip().translate(_ENGLISH_DIGITS).replace(",", "")
+    if "e" in text or "E" in text:  # float like 1e+20
+        from decimal import Decimal, InvalidOperation
+
+        try:
+            text = format(Decimal(text), "f")
+        except InvalidOperation:
+            raise ValueError(f"invalid taka amount: {amount!r}") from None
     if text.startswith("-"):
         raise ValueError("taka amount cannot be negative")
+    text = text.removeprefix("+")
     taka_text, dot, poisha_text = text.partition(".")
+    if taka_text == "" and poisha_text.isdigit():
+        taka_text = "0"  # ".50" is fifty poisha
     if not taka_text.isdigit():
         raise ValueError(f"invalid taka amount: {amount!r}")
     poisha = 0
@@ -156,6 +166,10 @@ def ordinal_in_words(number: int) -> str:
         raise ValueError("ordinal number must be positive")
     if number in _ORDINALS:
         return _ORDINALS[number]
+    round_ordinals = {100: "শততম", 1000: "সহস্রতম",
+                      100000: "লক্ষতম", 10000000: "কোটিতম"}
+    if number in round_ordinals:
+        return round_ordinals[number]
     return f"{to_bangla_words(number)}তম"
 
 
@@ -169,12 +183,24 @@ def decimal_in_words(value: int | float | str) -> str:
     'শূন্য দশমিক পাঁচ'
     """
     text = str(value).strip().translate(_ENGLISH_DIGITS)
+    if "e" in text or "E" in text:  # float like 1e+16
+        from decimal import Decimal, InvalidOperation
+
+        try:
+            text = format(Decimal(text), "f")
+        except InvalidOperation:
+            raise ValueError(f"invalid decimal number: {value!r}") from None
     sign = ""
     if text.startswith("-"):
         sign, text = "ঋণাত্মক ", text[1:]
+    text = text.removeprefix("+")
     whole, dot, fraction = text.partition(".")
-    if not whole.isdigit() or (dot and not fraction.isdigit()):
+    if whole == "" and fraction.isdigit():
+        whole = "0"  # ".5" reads as শূন্য দশমিক পাঁচ
+    if not whole.isdigit() or (dot and fraction and not fraction.isdigit()):
         raise ValueError(f"invalid decimal number: {value!r}")
+    if dot and not fraction:
+        dot = ""  # "12." is just বারো
     words = to_bangla_words(int(whole))
     if dot:
         digits = " ".join(_ONES[int(d)] for d in fraction)
@@ -207,17 +233,19 @@ def parse_bangla_words(text: str) -> int:
     1234
     >>> parse_bangla_words("এক শত তেইশ কোটি")
     1230000000
+    >>> parse_bangla_words("এক কোটি কোটি")
+    100000000000000
     """
     words = str(text).strip().split()
     if not words:
         raise ValueError("empty number words")
-    if words == ["শূন্য"]:
-        return 0
     sign = 1
     if words[0] == "ঋণাত্মক":
         sign, words = -1, words[1:]
         if not words:
             raise ValueError("ঋণাত্মক with no number after it")
+    if words == ["শূন্য"]:
+        return 0
     total = 0      # completed crore groups
     segment = 0    # accumulated below-crore part of the current group
     current = 0    # last plain number word, not yet scaled
@@ -230,7 +258,12 @@ def parse_bangla_words(text: str) -> int:
         elif word in _SCALE_VALUES:
             scale = _SCALE_VALUES[word]
             if scale == 10_000_000:
-                total += (segment + current or 1) * scale
+                # কোটি multiplies everything accumulated so far, which
+                # is how to_bangla_words() builds very large numbers:
+                # "দুই কোটি তিন কোটি" is (2 crore + 3) crore, and
+                # "এক কোটি কোটি" is 10**14, not 2 crore.
+                base = total + segment + current
+                total = (base or 1) * scale
                 segment = current = 0
                 last_scale = None
             else:
@@ -253,26 +286,35 @@ def main(argv: list[str] | None = None) -> int:
         prog="bangla-number-words",
         description="Convert numbers to Bangla words and Bangla digits.",
     )
-    parser.add_argument("number", help="number to convert, e.g. 150000")
     parser.add_argument(
+        "number",
+        help="number to convert, e.g. 150000 "
+             "(with --parse: Bangla words, e.g. 'এক লক্ষ')",
+    )
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
         "--taka", action="store_true",
         help="format as a taka amount in words (for invoices/cheques)",
     )
-    parser.add_argument(
+    mode.add_argument(
         "--ordinal", action="store_true",
         help="format as an ordinal number in words (প্রথম, দ্বিতীয়, ...)",
     )
-    parser.add_argument(
+    mode.add_argument(
         "--decimal", action="store_true",
         help="format as a decimal number in words",
+    )
+    mode.add_argument(
+        "--digits", action="store_true",
+        help="only convert English digits to Bangla digits",
+    )
+    mode.add_argument(
+        "--parse", action="store_true",
+        help="parse Bangla number words back into an integer",
     )
     parser.add_argument(
         "--version", action="version",
         version=f"bangla-number-words {__version__}",
-    )
-    parser.add_argument(
-        "--digits", action="store_true",
-        help="only convert English digits to Bangla digits",
     )
     args = parser.parse_args(argv)
     try:
@@ -284,6 +326,8 @@ def main(argv: list[str] | None = None) -> int:
             print(decimal_in_words(args.number))
         elif args.digits:
             print(to_bangla_digits(args.number))
+        elif args.parse:
+            print(parse_bangla_words(args.number))
         else:
             print(to_bangla_words(int(args.number)))
     except (TypeError, ValueError) as exc:
